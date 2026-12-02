@@ -4,45 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Что выгоднее">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<meta name="theme-color" content="#000000">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 <title>Что выгоднее</title>
 <style>
   /* Layout: узкий столбец; сверху название и две кнопки, товары колонками в ряд, вердикт, история в сворачиваемом блоке */
   :root {
-    --bg: #f3f5f2;
-    --surface: #ffffff;
-    --fg: #1b2420;
-    --muted: #5d6b64;
-    --line: #d8dfda;
-    --accent: #1f7a4d;
-    --accent-soft: #dff1e7;
-    --accent-fg: #ffffff;
+    --bg: #000000;
+    --fg: #f5f5f7;
+    --muted: rgba(235, 235, 245, 0.62);
+    --line: rgba(255, 255, 255, 0.12);
+    --glass: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --field: rgba(255, 255, 255, 0.07);
+    --hi: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    --blur: blur(22px) saturate(170%);
+    --accent: #30d158;
+    --accent-soft: rgba(48, 209, 88, 0.16);
+    --accent-border: rgba(48, 209, 88, 0.4);
+    --accent-glow: rgba(48, 209, 88, 0.28);
+    --accent-fg: #04140a;
+    --blob1: rgba(10, 132, 255, 0.34);
+    --blob2: rgba(48, 209, 88, 0.2);
+    --blob3: rgba(94, 92, 230, 0.26);
     --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: dark;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #121815;
-      --surface: #1b2420;
-      --fg: #e8eee9;
-      --muted: #98a69e;
-      --line: #2c3832;
-      --accent: #4fc788;
-      --accent-soft: #1d3a2c;
-      --accent-fg: #0c1a13;
-      color-scheme: dark;
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #e9edf3;
+      --fg: #0b0b0f;
+      --muted: rgba(60, 60, 67, 0.72);
+      --line: rgba(0, 0, 0, 0.1);
+      --glass: rgba(255, 255, 255, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.9);
+      --field: rgba(0, 0, 0, 0.05);
+      --hi: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 18px rgba(20, 30, 50, 0.08);
+      --accent: #1f9d4a;
+      --accent-soft: rgba(31, 157, 74, 0.14);
+      --accent-border: rgba(31, 157, 74, 0.35);
+      --accent-glow: rgba(31, 157, 74, 0.25);
+      --accent-fg: #ffffff;
+      --blob1: rgba(10, 132, 255, 0.25);
+      --blob2: rgba(48, 209, 88, 0.2);
+      --blob3: rgba(94, 92, 230, 0.16);
+      color-scheme: light;
     }
   }
-  :root[data-theme="dark"] {
-    --bg: #121815;
-    --surface: #1b2420;
-    --fg: #e8eee9;
-    --muted: #98a69e;
-    --line: #2c3832;
-    --accent: #4fc788;
-    --accent-soft: #1d3a2c;
-    --accent-fg: #0c1a13;
-    color-scheme: dark;
+  :root[data-theme="light"] {
+    --bg: #e9edf3;
+    --fg: #0b0b0f;
+    --muted: rgba(60, 60, 67, 0.72);
+    --line: rgba(0, 0, 0, 0.1);
+    --glass: rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.9);
+    --field: rgba(0, 0, 0, 0.05);
+    --hi: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 18px rgba(20, 30, 50, 0.08);
+    --accent: #1f9d4a;
+    --accent-soft: rgba(31, 157, 74, 0.14);
+    --accent-border: rgba(31, 157, 74, 0.35);
+    --accent-glow: rgba(31, 157, 74, 0.25);
+    --accent-fg: #ffffff;
+    --blob1: rgba(10, 132, 255, 0.25);
+    --blob2: rgba(48, 209, 88, 0.2);
+    --blob3: rgba(94, 92, 230, 0.16);
+    color-scheme: light;
   }
 
   body {
@@ -55,6 +83,17 @@
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 38% at 12% 0%, var(--blob1), transparent 70%),
+      radial-gradient(55% 38% at 100% 42%, var(--blob2), transparent 70%),
+      radial-gradient(65% 40% at 0% 100%, var(--blob3), transparent 70%);
+  }
   main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
 
   .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -62,14 +101,17 @@
   .tools { display: flex; gap: 6px; }
   .btn {
     appearance: none;
-    border: 1px solid var(--line);
-    background: var(--surface);
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--hi);
     color: var(--fg);
     font: inherit;
     font-size: 0.8rem;
     font-weight: 500;
-    padding: 6px 10px;
-    border-radius: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
     cursor: pointer;
     white-space: nowrap;
   }
@@ -88,19 +130,42 @@
   .item {
     flex: 0 0 max(132px, calc(50% - 32px));
     scroll-snap-align: start;
-    background: var(--surface);
-    border: 2px solid var(--line);
-    border-radius: 12px;
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--hi);
+    border-radius: 20px;
     padding: 10px;
     display: flex;
     flex-direction: column;
     gap: 8px;
     min-width: 0;
   }
-  .item[data-win="true"] { border-color: var(--accent); }
+  .item[data-win="true"] { border-color: var(--accent); box-shadow: var(--hi), 0 0 0 1px var(--accent), 0 0 22px var(--accent-glow); }
   .item-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
-  .item-name { font-weight: 600; font-size: 0.88rem; }
-  .remove {
+  .name {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 2px 0;
+    border-radius: 0;
+    outline: none;
+  }
+  .name::placeholder { color: var(--fg); opacity: 0.85; }
+  .name:focus { border-bottom-color: var(--accent); }
+  .remove, .copy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex: 0 0 auto;
     appearance: none;
     border: 0;
     background: transparent;
@@ -113,11 +178,11 @@
     border-radius: 6px;
     cursor: pointer;
   }
-  .remove:hover { background: var(--bg); color: var(--fg); }
-  .remove[hidden] { display: none; }
+  .remove:hover, .copy:hover { background: var(--field); color: var(--fg); }
+  .remove[hidden], .copy[hidden] { display: none; }
 
   label { display: flex; flex-direction: column; gap: 2px; font-size: 0.72rem; color: var(--muted); font-weight: 500; }
-  .field { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+  .field { display: flex; align-items: center; background: var(--field); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
   .field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
   .field input {
     flex: 1;
@@ -157,7 +222,7 @@
     font-size: 0.95rem;
     font-weight: 600;
     padding: 6px 16px 6px 2px;
-    border-radius: 8px;
+    border-radius: 12px;
     outline: none;
     cursor: pointer;
   }
@@ -180,19 +245,21 @@
   .pill[hidden] { display: none; }
   .gap-note { color: var(--muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
   .gap-note[hidden] { display: none; }
+  .life { color: var(--muted); font-size: 0.72rem; white-space: pre-line; font-variant-numeric: tabular-nums; }
+  .life[hidden] { display: none; }
 
   .add {
     flex: 0 0 44px;
     align-self: stretch;
     min-height: 100px;
     appearance: none;
-    border: 2px dashed var(--line);
+    border: 1.5px dashed var(--glass-border);
     background: transparent;
     color: var(--accent);
     font: inherit;
     font-size: 1.8rem;
     font-weight: 500;
-    border-radius: 12px;
+    border-radius: 20px;
     cursor: pointer;
     scroll-snap-align: end;
   }
@@ -201,13 +268,17 @@
 
   .verdict {
     background: var(--accent-soft);
-    border-radius: 12px;
-    padding: 12px;
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    border: 1px solid var(--accent-border);
+    box-shadow: var(--hi);
+    border-radius: 20px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     gap: 3px;
   }
-  .verdict[data-state="idle"] { background: var(--surface); border: 1px dashed var(--line); }
+  .verdict[data-state="idle"] { background: var(--glass); border-color: var(--glass-border); }
   .verdict-title { font-size: 1.1rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
   .verdict-sub { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
   .verdict-why-h { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-weight: 600; font-size: 0.82rem; }
@@ -216,7 +287,7 @@
   .verdict-actions { margin-top: 6px; display: flex; }
   .verdict-actions[hidden] { display: none; }
 
-  .history { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .history { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--glass-border); box-shadow: var(--hi); border-radius: 20px; }
   .history summary { cursor: pointer; padding: 10px 12px; font-weight: 600; font-size: 0.9rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
   .history summary::-webkit-details-marker { display: none; }
   .history summary::after {
@@ -239,9 +310,9 @@
     text-align: left;
     font: inherit;
     color: var(--fg);
-    background: var(--bg);
+    background: var(--field);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 14px;
     padding: 7px 10px;
     cursor: pointer;
     display: flex;
@@ -262,9 +333,27 @@
     border-radius: 8px;
     cursor: pointer;
   }
-  .hist-del:hover { background: var(--bg); color: var(--fg); }
+  .hist-del:hover { background: var(--field); color: var(--fg); }
   .hist-empty { margin: 0; color: var(--muted); font-size: 0.85rem; }
-  .hist-foot { display: flex; }
+  .hist-foot { display: flex; flex-wrap: wrap; gap: 6px; }
+  .io { display: flex; flex-direction: column; gap: 6px; }
+  .io[hidden] { display: none; }
+  .io textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.75rem;
+    padding: 8px 10px;
+    outline: none;
+  }
+  .io textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .io-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .io-msg { color: var(--muted); font-size: 0.78rem; }
 
   button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) {
@@ -302,7 +391,15 @@
     <div class="hist-body">
       <ul class="hist-list" id="hist-list"></ul>
       <p class="hist-empty" id="hist-empty">Пока пусто. Нажмите «Сохранить в историю» под результатом.</p>
-      <div class="hist-foot"><button class="btn" id="hist-clear" type="button" hidden>Очистить историю</button></div>
+      <div class="hist-foot">
+        <button class="btn" id="hist-export" type="button" hidden>Экспорт</button>
+        <button class="btn" id="hist-import" type="button">Импорт</button>
+        <button class="btn" id="hist-clear" type="button" hidden>Очистить историю</button>
+      </div>
+      <div class="io" id="io" hidden>
+        <textarea id="io-text" rows="5" spellcheck="false" aria-label="Текст истории"></textarea>
+        <div class="io-row"><button class="btn" id="io-do" type="button" hidden>Добавить в историю</button><span class="io-msg" id="io-msg"></span></div>
+      </div>
     </div>
   </details>
 </main>
@@ -333,6 +430,12 @@
   var histEmpty = document.getElementById("hist-empty");
   var histCount = document.getElementById("hist-count");
   var histClear = document.getElementById("hist-clear");
+  var exportBtn = document.getElementById("hist-export");
+  var importBtn = document.getElementById("hist-import");
+  var ioBox = document.getElementById("io");
+  var ioText = document.getElementById("io-text");
+  var ioDo = document.getElementById("io-do");
+  var ioMsg = document.getElementById("io-msg");
   var uid = 0;
 
   /* ---------- хранилище (может быть недоступно) ---------- */
@@ -347,15 +450,29 @@
   function money(n) {
     return n.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₽";
   }
+  function fmtDays(x) {
+    return x >= 10
+      ? Math.round(x).toLocaleString("ru-RU")
+      : x.toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+  }
+  function q(name) { return "«" + name + "»"; }
+  function str(v, max) { return String(v == null ? "" : v).slice(0, max); }
   function items() {
     return Array.prototype.slice.call(scroller.querySelectorAll(".item"));
+  }
+  function cleanRow(r) {
+    r = r || {};
+    return { n: str(r.n, 30), p: str(r.p, 12), w: str(r.w, 12), u: UNITS[r.u] ? r.u : "г", d: str(r.d, 12) };
+  }
+  function validCount(rows) {
+    return rows.filter(function (r) { return num(r.p) !== null && num(r.w) !== null; }).length;
   }
 
   /* ---------- тема ---------- */
   var THEMES = ["auto", "light", "dark"];
   var THEME_LABEL = { auto: "Тема: авто", light: "Тема: светлая", dark: "Тема: тёмная" };
   var theme = lsGet("vyg-theme");
-  if (THEMES.indexOf(theme) === -1) theme = "auto";
+  if (THEMES.indexOf(theme) === -1) theme = "dark";
   function applyTheme() {
     var root = document.documentElement;
     if (theme === "auto") root.removeAttribute("data-theme");
@@ -369,14 +486,18 @@
   });
 
   /* ---------- товары ---------- */
-  function createItem(price, weight, unit) {
+  function createItem(row, afterEl) {
     uid++;
+    row = cleanRow(row);
     var el = document.createElement("div");
     el.className = "item";
     el.dataset.win = "false";
     el.innerHTML =
       '<div class="item-head">' +
-        '<span class="item-name"></span>' +
+        '<input class="name" id="name-' + uid + '" type="text" maxlength="30" autocomplete="off" aria-label="Название товара">' +
+        '<button class="copy" type="button" aria-label="Дублировать товар">' +
+          '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>' +
+        '</button>' +
         '<button class="remove" type="button" aria-label="Убрать товар">×</button>' +
       '</div>' +
       '<label for="price-' + uid + '">Цена' +
@@ -389,62 +510,76 @@
           '</select></span>' +
         '</span>' +
       '</label>' +
+      '<label for="daily-' + uid + '">Уходит в день' +
+        '<span class="field"><input class="daily" id="daily-' + uid + '" type="text" inputmode="decimal" autocomplete="off" placeholder="—"><span class="unit dunit">г</span></span>' +
+      '</label>' +
       '<div class="per">' +
         '<div class="per-top"><small class="per-label">За 100 г</small><span class="pill" hidden>Выгоднее</span></div>' +
         '<strong class="per-val">—</strong>' +
         '<small class="gap-note" hidden></small>' +
+        '<small class="life" hidden></small>' +
       '</div>';
-    el.querySelector(".price").value = price;
-    el.querySelector(".weight").value = weight;
-    el.querySelector(".unit-sel").value = unit;
-    scroller.insertBefore(el, addBtn);
+    el.querySelector(".name").value = row.n;
+    el.querySelector(".price").value = row.p;
+    el.querySelector(".weight").value = row.w;
+    el.querySelector(".unit-sel").value = row.u;
+    el.querySelector(".daily").value = row.d;
+    if (afterEl) scroller.insertBefore(el, afterEl.nextSibling);
+    else scroller.insertBefore(el, addBtn);
     return el;
   }
 
   function renumber() {
     var list = items();
     list.forEach(function (el, i) {
-      el.querySelector(".item-name").textContent = "Товар " + (i + 1);
+      el.querySelector(".name").placeholder = "Товар " + (i + 1);
       el.querySelector(".remove").hidden = list.length <= 2;
+      el.querySelector(".copy").hidden = list.length >= MAX_ITEMS;
     });
     addBtn.disabled = list.length >= MAX_ITEMS;
   }
 
+  function rowOf(el) {
+    return {
+      n: el.querySelector(".name").value.trim(),
+      p: el.querySelector(".price").value.trim(),
+      w: el.querySelector(".weight").value.trim(),
+      u: el.querySelector(".unit-sel").value,
+      d: el.querySelector(".daily").value.trim()
+    };
+  }
+  function snapshot() { return items().map(rowOf); }
+
   function resetItems(rows) {
     items().forEach(function (el) { el.remove(); });
-    rows = rows || [];
-    while (rows.length < 2) rows.push({ p: "", w: "", u: "г" });
-    rows.forEach(function (r) { createItem(r.p, r.w, UNITS[r.u] ? r.u : "г"); });
+    rows = (rows || []).slice(0, MAX_ITEMS);
+    while (rows.length < 2) rows.push(cleanRow({}));
+    rows.forEach(function (r) { createItem(r); });
     renumber();
     update();
     scroller.scrollLeft = 0;
   }
 
-  function snapshot() {
-    return items().map(function (el) {
-      return {
-        p: el.querySelector(".price").value.trim(),
-        w: el.querySelector(".weight").value.trim(),
-        u: el.querySelector(".unit-sel").value
-      };
-    });
-  }
-  function validCount(rows) {
-    return rows.filter(function (r) { return num(r.p) !== null && num(r.w) !== null; }).length;
-  }
-
   /* ---------- расчёт ---------- */
   function update() {
+    lsSet("vyg-state", JSON.stringify(snapshot()));
+
     var list = items();
     var data = list.map(function (el, i) {
       var p = num(el.querySelector(".price").value);
       var w = num(el.querySelector(".weight").value);
-      var u = UNITS[el.querySelector(".unit-sel").value];
-      var v = p !== null && w !== null ? (p / (w * u.f)) * 100 : null;
+      var daily = num(el.querySelector(".daily").value);
       var unitName = el.querySelector(".unit-sel").value;
+      var u = UNITS[unitName];
+      var v = p !== null && w !== null ? (p / (w * u.f)) * 100 : null;
+      var amount = w !== null ? w * u.f : null;
+      var days = amount !== null && daily !== null ? amount / daily : null;
       return {
-        el: el, name: "Товар " + (i + 1), v: v, p: p,
-        amount: w !== null ? w * u.f : null,
+        el: el,
+        name: el.querySelector(".name").value.trim() || "Товар " + (i + 1),
+        v: v, p: p, amount: amount,
+        days: days,
+        perDay: days !== null && p !== null ? p / days : null,
         wtxt: w !== null ? w.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + unitName : "",
         group: u.group, base: u.base
       };
@@ -465,6 +600,7 @@
 
     data.forEach(function (d) {
       d.el.querySelector(".per-label").textContent = "За 100 " + d.base;
+      d.el.querySelector(".dunit").textContent = d.base;
       d.el.querySelector(".per-val").textContent = d.v === null ? "—" : money(d.v);
       var isWin = winners.indexOf(d) !== -1 && winners.length !== eligible.length;
       d.el.dataset.win = String(isWin);
@@ -475,6 +611,15 @@
         eligible.indexOf(d) !== -1 && winners.indexOf(d) === -1;
       gap.hidden = !isRest;
       if (isRest) gap.textContent = "+" + money(d.v - winners[0].v) + " к лучшему";
+      var life = d.el.querySelector(".life");
+      if (d.days !== null) {
+        var t = "Хватит на " + fmtDays(d.days) + " дн.";
+        if (d.perDay !== null) t += "\n" + money(d.perDay) + " в день";
+        life.textContent = t;
+        life.hidden = false;
+      } else {
+        life.hidden = true;
+      }
     });
 
     vWhy.textContent = "";
@@ -503,8 +648,8 @@
       var diff = next - winners[0].v;
       var pct = (diff / next) * 100;
       vTitle.textContent = winners.length === 1
-        ? winners[0].name + " выгоднее всего"
-        : "Выгоднее всего: " + winners.map(function (d) { return d.name; }).join(", ");
+        ? q(winners[0].name) + " выгоднее всего"
+        : "Выгоднее всего: " + winners.map(function (d) { return q(d.name); }).join(", ");
       vSub.textContent = money(winners[0].v) + " за " + unitText + ". Дешевле следующего на " +
         money(diff) + " (на " + pct.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + "%).";
 
@@ -512,9 +657,9 @@
       rest.forEach(function (d) {
         var same = (w0.v / 100) * d.amount;
         var save = d.p - same;
-        var line = d.name + " дороже на " + money(d.v - w0.v) + " за " + unitText + ".";
+        var line = q(d.name) + " дороже на " + money(d.v - w0.v) + " за " + unitText + ".";
         if (save >= 0.005) {
-          line += " Те же " + d.wtxt + " по цене " + w0.name + " обойдутся в " + money(same) +
+          line += " Те же " + d.wtxt + " по цене " + q(w0.name) + " обойдутся в " + money(same) +
             " вместо " + money(d.p) + ". Экономия " + money(save) + ".";
         }
         var li = document.createElement("li");
@@ -525,22 +670,32 @@
       vWhyH.hidden = false;
     }
     if (excluded.length) {
-      var other = excluded[0].base;
-      vSub.textContent += " Товары в другой единице (" + other + ") не сравниваются.";
+      vSub.textContent += " Товары в другой единице (" + excluded[0].base + ") не сравниваются.";
     }
   }
 
   /* ---------- история ---------- */
+  function cleanEntry(h) {
+    if (!h || typeof h !== "object" || !Array.isArray(h.items)) return null;
+    var t = Number(h.t);
+    if (!isFinite(t)) return null;
+    var rows = h.items.slice(0, MAX_ITEMS).map(cleanRow);
+    if (validCount(rows) < 2) return null;
+    return { t: t, title: str(h.title, 80), items: rows };
+  }
+
   var history = [];
-  try { history = JSON.parse(lsGet("vyg-history") || "[]"); } catch (e) { history = []; }
-  if (!Array.isArray(history)) history = [];
+  try {
+    var raw = JSON.parse(lsGet("vyg-history") || "[]");
+    if (Array.isArray(raw)) history = raw.map(cleanEntry).filter(Boolean);
+  } catch (e) { history = []; }
 
   function saveHistory() { lsSet("vyg-history", JSON.stringify(history)); }
 
   function summaryOf(rows) {
     return rows
-      .filter(function (r) { return r.p || r.w; })
-      .map(function (r) { return r.p + " ₽ / " + r.w + " " + r.u; })
+      .filter(function (r) { return r.p || r.w || r.n; })
+      .map(function (r) { return (r.n ? r.n + ": " : "") + r.p + " ₽ / " + r.w + " " + r.u; })
       .join(" · ");
   }
 
@@ -576,13 +731,13 @@
     histCount.textContent = n ? "(" + n + ")" : "";
     histEmpty.hidden = n > 0;
     histClear.hidden = n === 0;
+    exportBtn.hidden = n === 0;
   }
 
   function addToHistory() {
     var rows = snapshot();
     if (validCount(rows) < 2) return false;
-    var key = JSON.stringify(rows);
-    if (history.length && JSON.stringify(history[0].items) === key) return true;
+    if (history.length && JSON.stringify(history[0].items) === JSON.stringify(rows)) return true;
     history.unshift({ t: Date.now(), title: vTitle.textContent, items: rows });
     if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
     saveHistory();
@@ -591,9 +746,7 @@
   }
 
   saveBtn.addEventListener("click", function () {
-    if (addToHistory()) {
-      saveBtn.textContent = "Сохранено";
-    }
+    if (addToHistory()) saveBtn.textContent = "Сохранено";
   });
 
   histList.addEventListener("click", function (e) {
@@ -608,7 +761,7 @@
     } else if (open) {
       var h = history[Number(open.dataset.idx)];
       if (h) {
-        resetItems(h.items.map(function (r) { return { p: r.p, w: r.w, u: r.u }; }));
+        resetItems(h.items.map(cleanRow));
         try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) {}
       }
     }
@@ -635,6 +788,63 @@
     }, 3000);
   });
 
+  /* ---------- экспорт и импорт истории (текстом) ---------- */
+  exportBtn.addEventListener("click", function () {
+    var json = JSON.stringify({ app: "vygodnee", v: 1, history: history });
+    ioText.readOnly = true;
+    ioText.value = json;
+    ioBox.hidden = false;
+    ioDo.hidden = true;
+    ioMsg.textContent = "Выделите текст и скопируйте.";
+    try {
+      ioText.focus();
+      ioText.select();
+      ioText.setSelectionRange(0, json.length);
+    } catch (e) {}
+    try {
+      navigator.clipboard.writeText(json).then(function () {
+        ioMsg.textContent = "Скопировано. Вставьте текст в «Импорт» на другом устройстве.";
+      }, function () {});
+    } catch (e) {}
+  });
+
+  importBtn.addEventListener("click", function () {
+    ioText.readOnly = false;
+    ioText.value = "";
+    ioText.placeholder = "Вставьте сюда текст, скопированный кнопкой «Экспорт»";
+    ioBox.hidden = false;
+    ioDo.hidden = false;
+    ioMsg.textContent = "";
+    ioText.focus();
+  });
+
+  ioDo.addEventListener("click", function () {
+    var parsed = null;
+    try { parsed = JSON.parse(ioText.value); } catch (e) { parsed = null; }
+    var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.history) ? parsed.history : null);
+    if (!arr) {
+      ioMsg.textContent = "Не удалось прочитать текст. Вставьте то, что скопировали кнопкой «Экспорт».";
+      return;
+    }
+    var incoming = arr.map(cleanEntry).filter(Boolean);
+    if (!incoming.length) {
+      ioMsg.textContent = "В тексте нет сравнений.";
+      return;
+    }
+    var seen = {};
+    history.forEach(function (h) { seen[h.t + "|" + JSON.stringify(h.items)] = true; });
+    var added = 0;
+    incoming.forEach(function (h) {
+      var key = h.t + "|" + JSON.stringify(h.items);
+      if (!seen[key]) { seen[key] = true; history.push(h); added++; }
+    });
+    history.sort(function (a, b) { return b.t - a.t; });
+    if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
+    saveHistory();
+    renderHistory();
+    ioMsg.textContent = added ? "Добавлено записей: " + added + "." : "Все записи уже есть в истории.";
+  });
+
   /* ---------- очистить всё ---------- */
   var clearArmed = null;
   clearBtn.addEventListener("click", function () {
@@ -657,14 +867,33 @@
   });
 
   /* ---------- события ---------- */
+  function reveal(el) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { el.scrollIntoView({ inline: "nearest", block: "nearest", behavior: reduce ? "auto" : "smooth" }); } catch (err) {}
+  }
+
   scroller.addEventListener("input", update);
   scroller.addEventListener("change", update);
   scroller.addEventListener("click", function (e) {
-    var btn = e.target.closest ? e.target.closest(".remove") : null;
+    if (!e.target.closest) return;
+    var cp = e.target.closest(".copy");
+    if (cp) {
+      var src = cp.closest(".item");
+      if (src && items().length < MAX_ITEMS) {
+        var r = rowOf(src);
+        r.n = r.n ? r.n + " (копия)" : "";
+        var el = createItem(r, src);
+        renumber();
+        update();
+        reveal(el);
+      }
+      return;
+    }
+    var btn = e.target.closest(".remove");
     if (!btn) return;
-    var el = btn.closest(".item");
-    if (el && items().length > 2) {
-      el.remove();
+    var item = btn.closest(".item");
+    if (item && items().length > 2) {
+      item.remove();
       renumber();
       update();
     }
@@ -674,20 +903,26 @@
     var list = items();
     if (list.length >= MAX_ITEMS) return;
     var lastUnit = list.length ? list[list.length - 1].querySelector(".unit-sel").value : "г";
-    var el = createItem("", "", lastUnit);
+    var el = createItem({ u: lastUnit });
     renumber();
     update();
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    try { el.scrollIntoView({ inline: "nearest", block: "nearest", behavior: reduce ? "auto" : "smooth" }); } catch (err) {}
+    reveal(el);
     el.querySelector(".price").focus({ preventScroll: true });
   });
 
+  /* ---------- запуск ---------- */
+  var saved = null;
+  try { saved = JSON.parse(lsGet("vyg-state") || "null"); } catch (e) { saved = null; }
+  var startRows = Array.isArray(saved) && saved.length >= 2
+    ? saved.slice(0, MAX_ITEMS).map(cleanRow)
+    : [
+        { n: "", p: "150", w: "200", u: "г", d: "" },
+        { n: "", p: "180", w: "225", u: "г", d: "" }
+      ];
+
   applyTheme();
   renderHistory();
-  createItem("150", "200", "г");
-  createItem("180", "225", "г");
-  renumber();
-  update();
+  resetItems(startRows);
 })();
 </script>
 <script>
