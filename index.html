@@ -8,7 +8,7 @@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 <title>Что выгоднее</title>
 <style>
-  /* Layout: узкий столбец; товары идут колонками в ряд с прокруткой, в конце ряда кнопка +, вердикт под рядом */
+  /* Layout: узкий столбец; сверху название и две кнопки, товары колонками в ряд, вердикт, история в сворачиваемом блоке */
   :root {
     --bg: #f3f5f2;
     --surface: #ffffff;
@@ -49,57 +49,75 @@
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font);
-    font-size: 16px;
-    line-height: 1.45;
-    padding-block: 24px 40px;
+    font-size: 15px;
+    line-height: 1.4;
+    padding-block: 12px 24px;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
-  main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-  h1 { font-size: 1.5rem; line-height: 1.2; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
-  .lead { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+  main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  h1 { font-size: 1.25rem; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+  .tools { display: flex; gap: 6px; }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn[data-armed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn[hidden] { display: none; }
 
   .scroller {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     overflow-x: auto;
     scroll-snap-type: x proximity;
-    padding-bottom: 6px;
+    padding-bottom: 4px;
     min-width: 0;
   }
   .item {
-    flex: 0 0 max(140px, calc(50% - 40px));
+    flex: 0 0 max(132px, calc(50% - 32px));
     scroll-snap-align: start;
     background: var(--surface);
     border: 2px solid var(--line);
-    border-radius: 14px;
-    padding: 12px;
+    border-radius: 12px;
+    padding: 10px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
   }
   .item[data-win="true"] { border-color: var(--accent); }
-  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
-  .item-name { font-weight: 600; font-size: 0.95rem; }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 24px; }
+  .item-name { font-weight: 600; font-size: 0.88rem; }
   .remove {
     appearance: none;
     border: 0;
     background: transparent;
     color: var(--muted);
     font: inherit;
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     line-height: 1;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
     cursor: pointer;
   }
   .remove:hover { background: var(--bg); color: var(--fg); }
   .remove[hidden] { display: none; }
 
-  label { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
-  .field { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+  label { display: flex; flex-direction: column; gap: 2px; font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+  .field { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
   .field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
   .field input {
     flex: 1;
@@ -109,21 +127,21 @@
     background: transparent;
     color: var(--fg);
     font: inherit;
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 600;
-    padding: 8px 2px 8px 10px;
+    padding: 6px 2px 6px 8px;
     font-variant-numeric: tabular-nums;
     outline: none;
   }
-  .field .unit { padding: 0 10px 0 2px; color: var(--muted); font-weight: 500; font-size: 1rem; }
+  .field .unit { padding: 0 8px 0 2px; color: var(--muted); font-weight: 500; font-size: 0.95rem; }
   .pick { position: relative; display: flex; align-items: center; }
   .pick::after {
     content: "";
     position: absolute;
-    right: 8px;
+    right: 6px;
     top: 50%;
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
     border-right: 2px solid var(--muted);
     border-bottom: 2px solid var(--muted);
     transform: translateY(-70%) rotate(45deg);
@@ -136,43 +154,45 @@
     background: transparent;
     color: var(--fg);
     font: inherit;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 600;
-    padding: 8px 20px 8px 4px;
-    border-radius: 10px;
+    padding: 6px 16px 6px 2px;
+    border-radius: 8px;
     outline: none;
     cursor: pointer;
   }
 
-  .per { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 2px; }
-  .per-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 20px; }
-  .per small { color: var(--muted); font-size: 0.78rem; }
-  .per strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .per { border-top: 1px solid var(--line); padding-top: 6px; display: flex; flex-direction: column; gap: 1px; }
+  .per-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 18px; }
+  .per small { color: var(--muted); font-size: 0.72rem; }
+  .per strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .item[data-excluded="true"] .per strong { opacity: 0.5; }
   .pill {
     background: var(--accent);
     color: var(--accent-fg);
-    font-size: 0.65rem;
+    font-size: 0.6rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 999px;
   }
   .pill[hidden] { display: none; }
+  .gap-note { color: var(--muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+  .gap-note[hidden] { display: none; }
 
   .add {
-    flex: 0 0 56px;
+    flex: 0 0 44px;
     align-self: stretch;
-    min-height: 120px;
+    min-height: 100px;
     appearance: none;
     border: 2px dashed var(--line);
     background: transparent;
     color: var(--accent);
     font: inherit;
-    font-size: 2rem;
+    font-size: 1.8rem;
     font-weight: 500;
-    border-radius: 14px;
+    border-radius: 12px;
     cursor: pointer;
     scroll-snap-align: end;
   }
@@ -181,17 +201,72 @@
 
   .verdict {
     background: var(--accent-soft);
-    border-radius: 14px;
-    padding: 16px;
+    border-radius: 12px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
   }
   .verdict[data-state="idle"] { background: var(--surface); border: 1px dashed var(--line); }
-  .verdict-title { font-size: 1.25rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
-  .verdict-sub { color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  .verdict-title { font-size: 1.1rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+  .verdict-sub { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .verdict-why-h { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-weight: 600; font-size: 0.82rem; }
+  .why { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .why[hidden], .verdict-why-h[hidden] { display: none; }
+  .verdict-actions { margin-top: 6px; display: flex; }
+  .verdict-actions[hidden] { display: none; }
 
-  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .history { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .history summary { cursor: pointer; padding: 10px 12px; font-weight: 600; font-size: 0.9rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .history summary::-webkit-details-marker { display: none; }
+  .history summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+    margin-right: 4px;
+  }
+  .history[open] summary::after { transform: rotate(-135deg); }
+  .hist-body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .hist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .hist-row { display: flex; gap: 6px; align-items: stretch; }
+  .hist-open {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    text-align: left;
+    font: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .hist-open:hover { border-color: var(--accent); }
+  .hist-t { font-size: 0.85rem; font-weight: 600; }
+  .hist-s { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hist-del {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 1.2rem;
+    width: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .hist-del:hover { background: var(--bg); color: var(--fg); }
+  .hist-empty { margin: 0; color: var(--muted); font-size: 0.85rem; }
+  .hist-foot { display: flex; }
+
+  button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) {
     .item { transition: border-color 0.15s ease; }
   }
@@ -200,9 +275,12 @@
 <body>
 
 <main>
-  <header>
+  <header class="top">
     <h1>Что выгоднее</h1>
-    <p class="lead">Введите цену и вес товаров. Кнопка + добавляет ещё один. Сравнение идёт по цене за 100 г или 100 мл.</p>
+    <div class="tools">
+      <button class="btn" id="theme" type="button" aria-label="Сменить тему">Тема: авто</button>
+      <button class="btn" id="clear" type="button">Очистить</button>
+    </div>
   </header>
 
   <div class="scroller" id="scroller" role="group" aria-label="Товары">
@@ -212,12 +290,27 @@
   <section class="verdict" id="verdict" data-state="idle" aria-live="polite">
     <div class="verdict-title" id="verdict-title">Введите данные</div>
     <div class="verdict-sub" id="verdict-sub"></div>
+    <div class="verdict-why-h" id="verdict-why-h" hidden>Почему выгоднее</div>
+    <ul class="why" id="verdict-why" hidden></ul>
+    <div class="verdict-actions" id="verdict-actions" hidden>
+      <button class="btn" id="save" type="button">Сохранить в историю</button>
+    </div>
   </section>
+
+  <details class="history" id="history">
+    <summary><span>История <span id="hist-count"></span></span></summary>
+    <div class="hist-body">
+      <ul class="hist-list" id="hist-list"></ul>
+      <p class="hist-empty" id="hist-empty">Пока пусто. Нажмите «Сохранить в историю» под результатом.</p>
+      <div class="hist-foot"><button class="btn" id="hist-clear" type="button" hidden>Очистить историю</button></div>
+    </div>
+  </details>
 </main>
 
 <script>
 (function () {
   var MAX_ITEMS = 8;
+  var MAX_HISTORY = 30;
   var UNITS = {
     "г":  { f: 1,    group: "mass", base: "г" },
     "кг": { f: 1000, group: "mass", base: "г" },
@@ -230,8 +323,23 @@
   var verdict = document.getElementById("verdict");
   var vTitle = document.getElementById("verdict-title");
   var vSub = document.getElementById("verdict-sub");
+  var vWhy = document.getElementById("verdict-why");
+  var vWhyH = document.getElementById("verdict-why-h");
+  var vActions = document.getElementById("verdict-actions");
+  var saveBtn = document.getElementById("save");
+  var clearBtn = document.getElementById("clear");
+  var themeBtn = document.getElementById("theme");
+  var histList = document.getElementById("hist-list");
+  var histEmpty = document.getElementById("hist-empty");
+  var histCount = document.getElementById("hist-count");
+  var histClear = document.getElementById("hist-clear");
   var uid = 0;
 
+  /* ---------- хранилище (может быть недоступно) ---------- */
+  function lsGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+  function lsSet(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
+
+  /* ---------- утилиты ---------- */
   function num(v) {
     var n = parseFloat(String(v).replace(/\s/g, "").replace(",", "."));
     return isFinite(n) && n > 0 ? n : null;
@@ -243,6 +351,24 @@
     return Array.prototype.slice.call(scroller.querySelectorAll(".item"));
   }
 
+  /* ---------- тема ---------- */
+  var THEMES = ["auto", "light", "dark"];
+  var THEME_LABEL = { auto: "Тема: авто", light: "Тема: светлая", dark: "Тема: тёмная" };
+  var theme = lsGet("vyg-theme");
+  if (THEMES.indexOf(theme) === -1) theme = "auto";
+  function applyTheme() {
+    var root = document.documentElement;
+    if (theme === "auto") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", theme);
+    themeBtn.textContent = THEME_LABEL[theme];
+  }
+  themeBtn.addEventListener("click", function () {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    lsSet("vyg-theme", theme);
+    applyTheme();
+  });
+
+  /* ---------- товары ---------- */
   function createItem(price, weight, unit) {
     uid++;
     var el = document.createElement("div");
@@ -266,6 +392,7 @@
       '<div class="per">' +
         '<div class="per-top"><small class="per-label">За 100 г</small><span class="pill" hidden>Выгоднее</span></div>' +
         '<strong class="per-val">—</strong>' +
+        '<small class="gap-note" hidden></small>' +
       '</div>';
     el.querySelector(".price").value = price;
     el.querySelector(".weight").value = weight;
@@ -283,6 +410,30 @@
     addBtn.disabled = list.length >= MAX_ITEMS;
   }
 
+  function resetItems(rows) {
+    items().forEach(function (el) { el.remove(); });
+    rows = rows || [];
+    while (rows.length < 2) rows.push({ p: "", w: "", u: "г" });
+    rows.forEach(function (r) { createItem(r.p, r.w, UNITS[r.u] ? r.u : "г"); });
+    renumber();
+    update();
+    scroller.scrollLeft = 0;
+  }
+
+  function snapshot() {
+    return items().map(function (el) {
+      return {
+        p: el.querySelector(".price").value.trim(),
+        w: el.querySelector(".weight").value.trim(),
+        u: el.querySelector(".unit-sel").value
+      };
+    });
+  }
+  function validCount(rows) {
+    return rows.filter(function (r) { return num(r.p) !== null && num(r.w) !== null; }).length;
+  }
+
+  /* ---------- расчёт ---------- */
   function update() {
     var list = items();
     var data = list.map(function (el, i) {
@@ -290,7 +441,13 @@
       var w = num(el.querySelector(".weight").value);
       var u = UNITS[el.querySelector(".unit-sel").value];
       var v = p !== null && w !== null ? (p / (w * u.f)) * 100 : null;
-      return { el: el, name: "Товар " + (i + 1), v: v, group: u.group, base: u.base };
+      var unitName = el.querySelector(".unit-sel").value;
+      return {
+        el: el, name: "Товар " + (i + 1), v: v, p: p,
+        amount: w !== null ? w * u.f : null,
+        wtxt: w !== null ? w.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " " + unitName : "",
+        group: u.group, base: u.base
+      };
     });
 
     var ref = null;
@@ -313,7 +470,18 @@
       d.el.dataset.win = String(isWin);
       d.el.dataset.excluded = String(excluded.indexOf(d) !== -1);
       d.el.querySelector(".pill").hidden = !isWin;
+      var gap = d.el.querySelector(".gap-note");
+      var isRest = winners.length > 0 && winners.length !== eligible.length &&
+        eligible.indexOf(d) !== -1 && winners.indexOf(d) === -1;
+      gap.hidden = !isRest;
+      if (isRest) gap.textContent = "+" + money(d.v - winners[0].v) + " к лучшему";
     });
+
+    vWhy.textContent = "";
+    vWhy.hidden = true;
+    vWhyH.hidden = true;
+    vActions.hidden = true;
+    saveBtn.textContent = "Сохранить в историю";
 
     if (eligible.length < 2) {
       verdict.dataset.state = "idle";
@@ -323,6 +491,7 @@
     }
 
     verdict.dataset.state = "result";
+    vActions.hidden = false;
     var unitText = "100 " + ref.base;
     var rest = eligible.filter(function (d) { return winners.indexOf(d) === -1; });
 
@@ -338,6 +507,22 @@
         : "Выгоднее всего: " + winners.map(function (d) { return d.name; }).join(", ");
       vSub.textContent = money(winners[0].v) + " за " + unitText + ". Дешевле следующего на " +
         money(diff) + " (на " + pct.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + "%).";
+
+      var w0 = winners[0];
+      rest.forEach(function (d) {
+        var same = (w0.v / 100) * d.amount;
+        var save = d.p - same;
+        var line = d.name + " дороже на " + money(d.v - w0.v) + " за " + unitText + ".";
+        if (save >= 0.005) {
+          line += " Те же " + d.wtxt + " по цене " + w0.name + " обойдутся в " + money(same) +
+            " вместо " + money(d.p) + ". Экономия " + money(save) + ".";
+        }
+        var li = document.createElement("li");
+        li.textContent = line;
+        vWhy.appendChild(li);
+      });
+      vWhy.hidden = false;
+      vWhyH.hidden = false;
     }
     if (excluded.length) {
       var other = excluded[0].base;
@@ -345,6 +530,133 @@
     }
   }
 
+  /* ---------- история ---------- */
+  var history = [];
+  try { history = JSON.parse(lsGet("vyg-history") || "[]"); } catch (e) { history = []; }
+  if (!Array.isArray(history)) history = [];
+
+  function saveHistory() { lsSet("vyg-history", JSON.stringify(history)); }
+
+  function summaryOf(rows) {
+    return rows
+      .filter(function (r) { return r.p || r.w; })
+      .map(function (r) { return r.p + " ₽ / " + r.w + " " + r.u; })
+      .join(" · ");
+  }
+
+  function renderHistory() {
+    histList.textContent = "";
+    history.forEach(function (h, idx) {
+      var li = document.createElement("li");
+      li.className = "hist-row";
+      var open = document.createElement("button");
+      open.type = "button";
+      open.className = "hist-open";
+      open.dataset.idx = String(idx);
+      var t = document.createElement("span");
+      t.className = "hist-t";
+      var when = new Date(h.t).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      t.textContent = when + " · " + h.title;
+      var s = document.createElement("span");
+      s.className = "hist-s";
+      s.textContent = summaryOf(h.items);
+      open.appendChild(t);
+      open.appendChild(s);
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "hist-del";
+      del.dataset.idx = String(idx);
+      del.setAttribute("aria-label", "Удалить запись");
+      del.textContent = "×";
+      li.appendChild(open);
+      li.appendChild(del);
+      histList.appendChild(li);
+    });
+    var n = history.length;
+    histCount.textContent = n ? "(" + n + ")" : "";
+    histEmpty.hidden = n > 0;
+    histClear.hidden = n === 0;
+  }
+
+  function addToHistory() {
+    var rows = snapshot();
+    if (validCount(rows) < 2) return false;
+    var key = JSON.stringify(rows);
+    if (history.length && JSON.stringify(history[0].items) === key) return true;
+    history.unshift({ t: Date.now(), title: vTitle.textContent, items: rows });
+    if (history.length > MAX_HISTORY) history.length = MAX_HISTORY;
+    saveHistory();
+    renderHistory();
+    return true;
+  }
+
+  saveBtn.addEventListener("click", function () {
+    if (addToHistory()) {
+      saveBtn.textContent = "Сохранено";
+    }
+  });
+
+  histList.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t.closest) return;
+    var del = t.closest(".hist-del");
+    var open = t.closest(".hist-open");
+    if (del) {
+      history.splice(Number(del.dataset.idx), 1);
+      saveHistory();
+      renderHistory();
+    } else if (open) {
+      var h = history[Number(open.dataset.idx)];
+      if (h) {
+        resetItems(h.items.map(function (r) { return { p: r.p, w: r.w, u: r.u }; }));
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) {}
+      }
+    }
+  });
+
+  var histArmed = null;
+  histClear.addEventListener("click", function () {
+    if (histArmed) {
+      clearTimeout(histArmed);
+      histArmed = null;
+      histClear.dataset.armed = "false";
+      histClear.textContent = "Очистить историю";
+      history = [];
+      saveHistory();
+      renderHistory();
+      return;
+    }
+    histClear.dataset.armed = "true";
+    histClear.textContent = "Точно удалить всё?";
+    histArmed = setTimeout(function () {
+      histArmed = null;
+      histClear.dataset.armed = "false";
+      histClear.textContent = "Очистить историю";
+    }, 3000);
+  });
+
+  /* ---------- очистить всё ---------- */
+  var clearArmed = null;
+  clearBtn.addEventListener("click", function () {
+    if (clearArmed) {
+      clearTimeout(clearArmed);
+      clearArmed = null;
+      clearBtn.dataset.armed = "false";
+      clearBtn.textContent = "Очистить";
+      if (verdict.dataset.state === "result") addToHistory();
+      resetItems();
+      return;
+    }
+    clearBtn.dataset.armed = "true";
+    clearBtn.textContent = "Точно?";
+    clearArmed = setTimeout(function () {
+      clearArmed = null;
+      clearBtn.dataset.armed = "false";
+      clearBtn.textContent = "Очистить";
+    }, 3000);
+  });
+
+  /* ---------- события ---------- */
   scroller.addEventListener("input", update);
   scroller.addEventListener("change", update);
   scroller.addEventListener("click", function (e) {
@@ -370,6 +682,8 @@
     el.querySelector(".price").focus({ preventScroll: true });
   });
 
+  applyTheme();
+  renderHistory();
   createItem("150", "200", "г");
   createItem("180", "225", "г");
   renumber();
