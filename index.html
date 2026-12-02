@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Что выгоднее">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<title>Что выгоднее</title>
+<style>
+  /* Layout: узкий столбец; товары идут колонками в ряд с прокруткой, в конце ряда кнопка +, вердикт под рядом */
+  :root {
+    --bg: #f3f5f2;
+    --surface: #ffffff;
+    --fg: #1b2420;
+    --muted: #5d6b64;
+    --line: #d8dfda;
+    --accent: #1f7a4d;
+    --accent-soft: #dff1e7;
+    --accent-fg: #ffffff;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121815;
+      --surface: #1b2420;
+      --fg: #e8eee9;
+      --muted: #98a69e;
+      --line: #2c3832;
+      --accent: #4fc788;
+      --accent-soft: #1d3a2c;
+      --accent-fg: #0c1a13;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121815;
+    --surface: #1b2420;
+    --fg: #e8eee9;
+    --muted: #98a69e;
+    --line: #2c3832;
+    --accent: #4fc788;
+    --accent-soft: #1d3a2c;
+    --accent-fg: #0c1a13;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.45;
+    padding-block: 24px 40px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { font-size: 1.5rem; line-height: 1.2; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  .lead { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+  .scroller {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 6px;
+    min-width: 0;
+  }
+  .item {
+    flex: 0 0 max(140px, calc(50% - 40px));
+    scroll-snap-align: start;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .item[data-win="true"] { border-color: var(--accent); }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+  .item-name { font-weight: 600; font-size: 0.95rem; }
+  .remove {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 1.4rem;
+    line-height: 1;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .remove:hover { background: var(--bg); color: var(--fg); }
+  .remove[hidden] { display: none; }
+
+  label { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+  .field { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+  .field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .field input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 8px 2px 8px 10px;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .field .unit { padding: 0 10px 0 2px; color: var(--muted); font-weight: 500; font-size: 1rem; }
+  .pick { position: relative; display: flex; align-items: center; }
+  .pick::after {
+    content: "";
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .pick select {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 8px 20px 8px 4px;
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .per { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+  .per-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 20px; }
+  .per small { color: var(--muted); font-size: 0.78rem; }
+  .per strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .item[data-excluded="true"] .per strong { opacity: 0.5; }
+  .pill {
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .pill[hidden] { display: none; }
+
+  .add {
+    flex: 0 0 56px;
+    align-self: stretch;
+    min-height: 120px;
+    appearance: none;
+    border: 2px dashed var(--line);
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: 2rem;
+    font-weight: 500;
+    border-radius: 14px;
+    cursor: pointer;
+    scroll-snap-align: end;
+  }
+  .add:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .add:disabled { opacity: 0.35; cursor: default; background: transparent; border-color: var(--line); }
+
+  .verdict {
+    background: var(--accent-soft);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .verdict[data-state="idle"] { background: var(--surface); border: 1px dashed var(--line); }
+  .verdict-title { font-size: 1.25rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+  .verdict-sub { color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .item { transition: border-color 0.15s ease; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <header>
+    <h1>Что выгоднее</h1>
+    <p class="lead">Введите цену и вес товаров. Кнопка + добавляет ещё один. Сравнение идёт по цене за 100 г или 100 мл.</p>
+  </header>
+
+  <div class="scroller" id="scroller" role="group" aria-label="Товары">
+    <button class="add" id="add" type="button" aria-label="Добавить товар">+</button>
+  </div>
+
+  <section class="verdict" id="verdict" data-state="idle" aria-live="polite">
+    <div class="verdict-title" id="verdict-title">Введите данные</div>
+    <div class="verdict-sub" id="verdict-sub"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var MAX_ITEMS = 8;
+  var UNITS = {
+    "г":  { f: 1,    group: "mass", base: "г" },
+    "кг": { f: 1000, group: "mass", base: "г" },
+    "мл": { f: 1,    group: "vol",  base: "мл" },
+    "л":  { f: 1000, group: "vol",  base: "мл" }
+  };
+
+  var scroller = document.getElementById("scroller");
+  var addBtn = document.getElementById("add");
+  var verdict = document.getElementById("verdict");
+  var vTitle = document.getElementById("verdict-title");
+  var vSub = document.getElementById("verdict-sub");
+  var uid = 0;
+
+  function num(v) {
+    var n = parseFloat(String(v).replace(/\s/g, "").replace(",", "."));
+    return isFinite(n) && n > 0 ? n : null;
+  }
+  function money(n) {
+    return n.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₽";
+  }
+  function items() {
+    return Array.prototype.slice.call(scroller.querySelectorAll(".item"));
+  }
+
+  function createItem(price, weight, unit) {
+    uid++;
+    var el = document.createElement("div");
+    el.className = "item";
+    el.dataset.win = "false";
+    el.innerHTML =
+      '<div class="item-head">' +
+        '<span class="item-name"></span>' +
+        '<button class="remove" type="button" aria-label="Убрать товар">×</button>' +
+      '</div>' +
+      '<label for="price-' + uid + '">Цена' +
+        '<span class="field"><input class="price" id="price-' + uid + '" type="text" inputmode="decimal" autocomplete="off"><span class="unit">₽</span></span>' +
+      '</label>' +
+      '<label for="weight-' + uid + '">Вес или объём' +
+        '<span class="field"><input class="weight" id="weight-' + uid + '" type="text" inputmode="decimal" autocomplete="off">' +
+          '<span class="pick"><select class="unit-sel" id="unit-' + uid + '" aria-label="Единица измерения">' +
+            '<option>г</option><option>кг</option><option>мл</option><option>л</option>' +
+          '</select></span>' +
+        '</span>' +
+      '</label>' +
+      '<div class="per">' +
+        '<div class="per-top"><small class="per-label">За 100 г</small><span class="pill" hidden>Выгоднее</span></div>' +
+        '<strong class="per-val">—</strong>' +
+      '</div>';
+    el.querySelector(".price").value = price;
+    el.querySelector(".weight").value = weight;
+    el.querySelector(".unit-sel").value = unit;
+    scroller.insertBefore(el, addBtn);
+    return el;
+  }
+
+  function renumber() {
+    var list = items();
+    list.forEach(function (el, i) {
+      el.querySelector(".item-name").textContent = "Товар " + (i + 1);
+      el.querySelector(".remove").hidden = list.length <= 2;
+    });
+    addBtn.disabled = list.length >= MAX_ITEMS;
+  }
+
+  function update() {
+    var list = items();
+    var data = list.map(function (el, i) {
+      var p = num(el.querySelector(".price").value);
+      var w = num(el.querySelector(".weight").value);
+      var u = UNITS[el.querySelector(".unit-sel").value];
+      var v = p !== null && w !== null ? (p / (w * u.f)) * 100 : null;
+      return { el: el, name: "Товар " + (i + 1), v: v, group: u.group, base: u.base };
+    });
+
+    var ref = null;
+    data.forEach(function (d) { if (ref === null && d.v !== null) ref = d; });
+
+    var eligible = data.filter(function (d) { return d.v !== null && ref && d.group === ref.group; });
+    var excluded = data.filter(function (d) { return d.v !== null && ref && d.group !== ref.group; });
+
+    var winners = [];
+    var best = null;
+    if (eligible.length >= 2) {
+      best = Math.min.apply(null, eligible.map(function (d) { return Math.round(d.v * 100); }));
+      winners = eligible.filter(function (d) { return Math.round(d.v * 100) === best; });
+    }
+
+    data.forEach(function (d) {
+      d.el.querySelector(".per-label").textContent = "За 100 " + d.base;
+      d.el.querySelector(".per-val").textContent = d.v === null ? "—" : money(d.v);
+      var isWin = winners.indexOf(d) !== -1 && winners.length !== eligible.length;
+      d.el.dataset.win = String(isWin);
+      d.el.dataset.excluded = String(excluded.indexOf(d) !== -1);
+      d.el.querySelector(".pill").hidden = !isWin;
+    });
+
+    if (eligible.length < 2) {
+      verdict.dataset.state = "idle";
+      vTitle.textContent = "Введите данные";
+      vSub.textContent = "Нужны цена и вес минимум двух товаров.";
+      return;
+    }
+
+    verdict.dataset.state = "result";
+    var unitText = "100 " + ref.base;
+    var rest = eligible.filter(function (d) { return winners.indexOf(d) === -1; });
+
+    if (rest.length === 0) {
+      vTitle.textContent = "Цена одинаковая";
+      vSub.textContent = "Все стоят " + money(winners[0].v) + " за " + unitText + ".";
+    } else {
+      var next = Math.min.apply(null, rest.map(function (d) { return d.v; }));
+      var diff = next - winners[0].v;
+      var pct = (diff / next) * 100;
+      vTitle.textContent = winners.length === 1
+        ? winners[0].name + " выгоднее всего"
+        : "Выгоднее всего: " + winners.map(function (d) { return d.name; }).join(", ");
+      vSub.textContent = money(winners[0].v) + " за " + unitText + ". Дешевле следующего на " +
+        money(diff) + " (на " + pct.toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + "%).";
+    }
+    if (excluded.length) {
+      var other = excluded[0].base;
+      vSub.textContent += " Товары в другой единице (" + other + ") не сравниваются.";
+    }
+  }
+
+  scroller.addEventListener("input", update);
+  scroller.addEventListener("change", update);
+  scroller.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest(".remove") : null;
+    if (!btn) return;
+    var el = btn.closest(".item");
+    if (el && items().length > 2) {
+      el.remove();
+      renumber();
+      update();
+    }
+  });
+
+  addBtn.addEventListener("click", function () {
+    var list = items();
+    if (list.length >= MAX_ITEMS) return;
+    var lastUnit = list.length ? list[list.length - 1].querySelector(".unit-sel").value : "г";
+    var el = createItem("", "", lastUnit);
+    renumber();
+    update();
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { el.scrollIntoView({ inline: "nearest", block: "nearest", behavior: reduce ? "auto" : "smooth" }); } catch (err) {}
+    el.querySelector(".price").focus({ preventScroll: true });
+  });
+
+  createItem("150", "200", "г");
+  createItem("180", "225", "г");
+  renumber();
+  update();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
