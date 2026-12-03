@@ -1,4 +1,4 @@
-var CACHE = "vygodnee-v4"; // при обновлении страницы меняйте версию (v5, v6...)
+var CACHE = "vygodnee-v5"; // при обновлении страницы меняйте версию (v6, v7...)
 var FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {
@@ -28,6 +28,7 @@ self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
 
   var url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
 
   // Страница: сначала сеть, чтобы всегда получать свежую версию; без сети берётся копия
   if (e.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html")) {
